@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +14,10 @@ import {
   Archive,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
+  AlertTriangle,
+  CheckCircle2,
+  X,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -49,6 +53,8 @@ import { isArchivedMember } from '@/utils/memberStatus';
 import { useDebounce } from '@/hooks/useDebounce';
 import { usePagination } from '@/hooks/usePagination';
 import usePermissions from '@/hooks/usePermissions';
+import { CAMPOS_CARTAO, pendenciasCartao, resumoPendencias } from '@/utils/cadastroCartao';
+import { elegivelCartao as isElegivelCartao } from '@/components/cartoes/CartaoMembro.jsx';
 
 const PAGE_SIZE = 20;
 
@@ -61,6 +67,11 @@ export default function Membros() {
   const [statusFiltro, setStatusFiltro] = useState('todos');
   const [congregacaoFiltro, setCongregacaoFiltro] = useState('todas');
   const [ordenacaoFiltro, setOrdenacaoFiltro] = useState('az');
+  // Cadastro p/ cartão: 'todos' | 'incompletos' | 'completos' | 'falta:<campo>'
+  const [cadastroFiltro, setCadastroFiltro] = useState(() => {
+    const p = new URLSearchParams(window.location.search).get('cadastro');
+    return p === 'incompletos' || p === 'completos' || p?.startsWith('falta:') ? p : 'todos';
+  });
   const [showModal, setShowModal] = useState(false);
   const [membroSelecionado, setMembroSelecionado] = useState(null);
   const editHandledRef = useRef(false);
@@ -115,6 +126,18 @@ export default function Membros() {
 
   const activeMembros = membros.filter((membro) => !isArchivedMember(membro));
 
+  // Pendências dos dados que aparecem no cartão de membro
+  const resumoCartao = useMemo(() => resumoPendencias(activeMembros), [membros]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const matchesCadastro = (membro) => {
+    if (cadastroFiltro === 'todos') return true;
+    const pend = pendenciasCartao(membro);
+    if (cadastroFiltro === 'incompletos') return pend.length > 0;
+    if (cadastroFiltro === 'completos') return pend.length === 0 && isElegivelCartao(membro);
+    const campo = cadastroFiltro.replace('falta:', '');
+    return pend.some((c) => c.campo === campo);
+  };
+
   const filteredMembros = activeMembros.filter((membro) => {
     const term = debouncedSearch.toLowerCase();
     const matchesSearch =
@@ -131,7 +154,8 @@ export default function Membros() {
       matchesSearch &&
       matchesTipo &&
       matchesStatus &&
-      matchesCongregacao
+      matchesCongregacao &&
+      matchesCadastro(membro)
     );
   });
 
@@ -243,7 +267,7 @@ export default function Membros() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-6">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <Input
@@ -302,9 +326,81 @@ export default function Membros() {
                   ))}
                 </SelectContent>
               </Select>
+
+              <Select value={cadastroFiltro} onValueChange={setCadastroFiltro}>
+                <SelectTrigger className={cadastroFiltro !== 'todos' ? 'border-amber-400 bg-amber-50' : ''}>
+                  <SelectValue placeholder="Cadastro (cartão)" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Cadastro: todos</SelectItem>
+                  <SelectItem value="incompletos">Incompletos p/ cartão ({resumoCartao.incompletos})</SelectItem>
+                  <SelectItem value="completos">Completos p/ cartão ({resumoCartao.completos})</SelectItem>
+                  {CAMPOS_CARTAO.filter((c) => resumoCartao.porCampo[c.campo] > 0).map((c) => (
+                    <SelectItem key={c.campo} value={`falta:${c.campo}`}>
+                      Sem {c.label} ({resumoCartao.porCampo[c.campo]})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </CardContent>
         </Card>
+
+        {resumoCartao.elegiveis > 0 && (
+          <Card className={`border-0 shadow-md ${resumoCartao.incompletos ? 'bg-amber-50' : 'bg-green-50'}`}>
+            <CardContent className="p-4 space-y-3">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  {resumoCartao.incompletos ? (
+                    <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="w-5 h-5 text-green-600 mt-0.5 shrink-0" />
+                  )}
+                  <div>
+                    <p className="font-semibold text-slate-900 flex items-center gap-2">
+                      <CreditCard className="w-4 h-4" /> Dados do cartão de membro
+                    </p>
+                    <p className="text-sm text-slate-600">
+                      {resumoCartao.incompletos
+                        ? `${resumoCartao.incompletos} de ${resumoCartao.elegiveis} cadastros aptos ao cartão estão com dados faltando.`
+                        : `Todos os ${resumoCartao.elegiveis} cadastros aptos ao cartão estão completos.`}
+                    </p>
+                  </div>
+                </div>
+                {resumoCartao.incompletos > 0 && (
+                  cadastroFiltro === 'todos' ? (
+                    <Button variant="outline" className="border-amber-400 text-amber-800 hover:bg-amber-100 shrink-0" onClick={() => setCadastroFiltro('incompletos')}>
+                      Ver incompletos
+                    </Button>
+                  ) : (
+                    <Button variant="outline" className="shrink-0" onClick={() => setCadastroFiltro('todos')}>
+                      <X className="w-4 h-4 mr-1" /> Limpar filtro
+                    </Button>
+                  )
+                )}
+              </div>
+              {resumoCartao.incompletos > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {CAMPOS_CARTAO.filter((c) => resumoCartao.porCampo[c.campo] > 0).map((c) => {
+                    const ativo = cadastroFiltro === `falta:${c.campo}`;
+                    return (
+                      <button
+                        key={c.campo}
+                        type="button"
+                        onClick={() => setCadastroFiltro(ativo ? 'incompletos' : `falta:${c.campo}`)}
+                        className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                          ativo ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-300 hover:bg-amber-100'
+                        }`}
+                      >
+                        Sem {c.label}: <strong>{resumoCartao.porCampo[c.campo]}</strong>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="shadow-lg border-0">
           <CardContent className="p-0">
@@ -363,6 +459,16 @@ export default function Membros() {
                               {membro.email && (
                                 <p className="text-sm text-slate-500">{membro.email}</p>
                               )}
+                              {(() => {
+                                const pend = pendenciasCartao(membro);
+                                if (!pend.length) return null;
+                                return (
+                                  <p className="text-xs text-amber-700 mt-0.5 flex items-center gap-1">
+                                    <AlertTriangle className="w-3 h-3 shrink-0" />
+                                    Falta p/ cartão: {pend.map((c) => c.label).join(', ')}
+                                  </p>
+                                );
+                              })()}
                             </div>
                           </div>
                         </TableCell>

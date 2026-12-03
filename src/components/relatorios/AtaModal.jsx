@@ -18,12 +18,24 @@ const cargoLabel = (c) => ({
   pastor: 'Pastor',
 }[c] || c || '');
 
-export default function AtaModal({ open, onClose, reuniao, presencas, membros, departamento }) {
+/**
+ * extras / onExtrasChange (opcionais): campos editáveis da ATA (local, secretário,
+ * pastor). A tela de lançamento usa para incluir no rascunho automático.
+ */
+export default function AtaModal({ open, onClose, reuniao, presencas, membros, departamento, extras, onExtrasChange }) {
   const { config, igrejaAtiva } = useChurch();
-  const [secretario, setSecretario] = useState(config?.secretario || '');
-  const [pastor, setPastor] = useState(config?.pastor_presidente || '');
+  const salvos = { ...(reuniao?.ata_dados || {}), ...(extras || {}) };
+  const [secretario, setSecretarioState] = useState(salvos.secretario ?? (config?.secretario || ''));
+  const [pastor, setPastorState] = useState(salvos.pastor ?? (config?.pastor_presidente || ''));
   const ataRef = useRef(null);
-  const [local, setLocal] = useState(config?.cidade ? `${config.cidade}/${config.estado || ''}`.replace(/\/$/, '') : '');
+  const [local, setLocalState] = useState(
+    salvos.local ?? (config?.cidade ? `${config.cidade}/${config.estado || ''}`.replace(/\/$/, '') : '')
+  );
+
+  const avisar = (patch) => onExtrasChange?.({ local, secretario, pastor, ...patch });
+  const setLocal = (v) => { setLocalState(v); avisar({ local: v }); };
+  const setSecretario = (v) => { setSecretarioState(v); avisar({ secretario: v }); };
+  const setPastor = (v) => { setPastorState(v); avisar({ pastor: v }); };
 
   if (!reuniao) return null;
 
