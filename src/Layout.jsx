@@ -35,6 +35,7 @@ import {
   UserCog,
   ChevronDown,
   Award,
+  HeartHandshake,
   Presentation,
   NotebookPen,
 } from 'lucide-react';
@@ -108,6 +109,7 @@ export default function Layout({ children }) {
         { title: 'Lançamentos', url: createPageUrl('TesourariaLancamentos'), icon: DollarSign, page: 'TesourariaLancamentos' },
         { title: 'Fluxo de Caixa', url: createPageUrl('TesourariaFluxoCaixa'), icon: Wallet, page: 'TesourariaFluxoCaixa' },
         { title: 'Relatórios', url: createPageUrl('TesourariaRelatorios'), icon: TrendingUp, page: 'TesourariaRelatorios' },
+        { title: 'Carta ao dizimista', url: createPageUrl('TesourariaCartaDizimista'), icon: HeartHandshake, page: 'TesourariaCartaDizimista' },
       ],
     },
     {

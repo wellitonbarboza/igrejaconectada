@@ -22,6 +22,7 @@ import AdminModulos from '@/pages/AdminModulos.jsx';
 import TesourariaLancamentos from '@/pages/TesourariaLancamentos.jsx';
 import TesourariaFluxoCaixa from '@/pages/TesourariaFluxoCaixa.jsx';
 import TesourariaRelatorios from '@/pages/TesourariaRelatorios.jsx';
+import TesourariaCartaDizimista from '@/pages/TesourariaCartaDizimista.jsx';
 import EbdClasses from '@/pages/EbdClasses.jsx';
 import EbdAulas from '@/pages/EbdAulas.jsx';
 import EbdCaixa from '@/pages/EbdCaixa.jsx';
@@ -109,6 +110,7 @@ export default function App() {
         <Route path={createPageUrl('TesourariaLancamentos')} element={<ProtectedRoute page="TesourariaLancamentos"><TesourariaLancamentos /></ProtectedRoute>} />
         <Route path={createPageUrl('TesourariaFluxoCaixa')} element={<ProtectedRoute page="TesourariaFluxoCaixa"><TesourariaFluxoCaixa /></ProtectedRoute>} />
         <Route path={createPageUrl('TesourariaRelatorios')} element={<ProtectedRoute page="TesourariaRelatorios"><TesourariaRelatorios /></ProtectedRoute>} />
+        <Route path={createPageUrl('TesourariaCartaDizimista')} element={<ProtectedRoute page="TesourariaCartaDizimista"><TesourariaCartaDizimista /></ProtectedRoute>} />
         <Route path={createPageUrl('EbdClasses')} element={<ProtectedRoute page="EbdClasses"><EbdClasses /></ProtectedRoute>} />
         <Route path={createPageUrl('EbdAulas')} element={<ProtectedRoute page="EbdAulas"><EbdAulas /></ProtectedRoute>} />
         <Route path={createPageUrl('EbdCaixa')} element={<ProtectedRoute page="EbdCaixa"><EbdCaixa /></ProtectedRoute>} />

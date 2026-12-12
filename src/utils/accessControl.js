@@ -47,6 +47,7 @@ export const ALL_MANAGEABLE_PAGES = [
   { page: 'TesourariaLancamentos', label: 'Tesouraria · Lançamentos', actions: ['view', 'create', 'edit', 'delete'], modulo: 'tesouraria' },
   { page: 'TesourariaFluxoCaixa', label: 'Tesouraria · Fluxo de Caixa', actions: ['view'], modulo: 'tesouraria' },
   { page: 'TesourariaRelatorios', label: 'Tesouraria · Relatórios', actions: ['view'], modulo: 'tesouraria' },
+  { page: 'TesourariaCartaDizimista', label: 'Tesouraria · Carta ao dizimista', actions: ['view'], modulo: 'tesouraria' },
   // EBD
   { page: 'EbdClasses', label: 'EBD · Classes', actions: ['view', 'create', 'edit', 'delete'], modulo: 'ebd' },
   { page: 'EbdAulas', label: 'EBD · Aulas e Presença', actions: ['view', 'create', 'edit', 'delete'], modulo: 'ebd' },
@@ -148,6 +149,7 @@ export const hasPageAccess = (user, page) => {
 const PAGE_FALLBACKS = {
   ReunioesRelatorios: ['PresencaSetores', 'Relatorios'],
   Certificados: ['Cartas'],
+  TesourariaCartaDizimista: ['TesourariaRelatorios', 'TesourariaLancamentos'],
 };
 
 /**
