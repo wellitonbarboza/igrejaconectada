@@ -178,7 +178,7 @@ function pontosDeQuebra(raiz) {
  */
 export async function gerarPdf(elemento, opcoes = {}) {
   if (!elemento) throw new Error('Nada para exportar.');
-  const { orientacao = 'retrato', escala = 2, titulo, margemMm = MARGEM_PADRAO_MM, cssExtra = '' } = opcoes;
+  const { orientacao = 'retrato', escala = 2, titulo, margemMm = MARGEM_PADRAO_MM, cssExtra = '', umaPagina = false } = opcoes;
   const MARGEM_MM = margemMm;
 
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
@@ -219,6 +219,19 @@ export async function gerarPdf(elemento, opcoes = {}) {
   const pdf = new jsPDF({ orientation: orientacao === 'paisagem' ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
   if (titulo) pdf.setProperties({ title: titulo });
 
+  // Página única (ex.: certificado): reduz para caber dentro da margem e centraliza.
+  if (umaPagina) {
+    const proporcao = canvas.height / canvas.width;
+    let w = larguraUtil;
+    let h = w * proporcao;
+    if (h > alturaUtil) {
+      h = alturaUtil;
+      w = h / proporcao;
+    }
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (pagina.w - w) / 2, (pagina.h - h) / 2, w, h);
+    return pdf.output('blob');
+  }
+
   let inicio = 0;
   let primeira = true;
   const sobraIgnoravel = Math.max(3, Math.round(alturaPaginaPx * 0.015));
@@ -258,14 +271,14 @@ export async function baixarPdf(elemento, nomeArquivo, opcoes = {}) {
  * Imprime somente o elemento, num iframe com os estilos da página.
  * No celular gera o PDF e abre o compartilhamento — de lá dá para imprimir.
  */
-export async function imprimirElemento(elemento, { titulo = 'Relatório', orientacao = 'retrato', nomeArquivo, margemMm, cssExtra = '' } = {}) {
+export async function imprimirElemento(elemento, { titulo = 'Relatório', orientacao = 'retrato', nomeArquivo, margemMm, cssExtra = '', umaPagina = false } = {}) {
   if (!elemento) throw new Error('Nada para imprimir.');
 
   // Celular: impressão do navegador falha no app instalado e, no Android, o
   // iframe imprime a página inteira. Geramos o PDF e o usuário imprime pelo
   // visualizador/compartilhamento do aparelho.
   if (isMobile()) {
-    return baixarPdf(elemento, nomeArquivo || nomeArquivoSeguro(titulo), { orientacao, titulo, margemMm, cssExtra });
+    return baixarPdf(elemento, nomeArquivo || nomeArquivoSeguro(titulo), { orientacao, titulo, margemMm, cssExtra, umaPagina });
   }
 
   const clone = elemento.cloneNode(true);

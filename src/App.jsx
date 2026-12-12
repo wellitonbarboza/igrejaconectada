@@ -13,6 +13,7 @@ import Relatorios from '@/pages/Relatorios.jsx';
 import Cartoes from '@/pages/Cartoes.jsx';
 import Configuracoes from '@/pages/Configuracoes.jsx';
 import Cartas from '@/pages/Cartas.jsx';
+import Certificados from '@/pages/Certificados.jsx';
 import UsuariosAdmin from '@/pages/UsuariosAdmin.jsx';
 import Download from '@/pages/Download.jsx';
 import ArquivoMorto from '@/pages/ArquivoMorto.jsx';
@@ -101,6 +102,7 @@ export default function App() {
         <Route path={createPageUrl('Cartoes')} element={<ProtectedRoute page="Cartoes"><Cartoes /></ProtectedRoute>} />
         <Route path={createPageUrl('Configuracoes')} element={<ProtectedRoute page="Configuracoes"><Configuracoes /></ProtectedRoute>} />
         <Route path={createPageUrl('Cartas')} element={<ProtectedRoute page="Cartas"><Cartas /></ProtectedRoute>} />
+        <Route path={createPageUrl('Certificados')} element={<ProtectedRoute page="Certificados"><Certificados /></ProtectedRoute>} />
         <Route path={createPageUrl('Usuarios')} element={<ProtectedRoute page="Usuarios"><UsuariosAdmin /></ProtectedRoute>} />
         <Route path={createPageUrl('AdminIgrejas')} element={<ProtectedRoute page="AdminIgrejas"><AdminIgrejas /></ProtectedRoute>} />
         <Route path={createPageUrl('AdminModulos')} element={<ProtectedRoute page="AdminModulos"><AdminModulos /></ProtectedRoute>} />

@@ -34,6 +34,7 @@ import {
   SlidersHorizontal,
   UserCog,
   ChevronDown,
+  Award,
   Presentation,
   NotebookPen,
 } from 'lucide-react';
@@ -76,6 +77,7 @@ export default function Layout({ children }) {
         { title: 'Congregações', url: createPageUrl('Congregacoes'), icon: Building2, page: 'Congregacoes' },
         { title: 'Relatórios', url: createPageUrl('Relatorios'), icon: FileText, page: 'Relatorios' },
         { title: 'Cartas', url: createPageUrl('Cartas'), icon: Mail, page: 'Cartas' },
+        { title: 'Certificados', url: createPageUrl('Certificados'), icon: Award, page: 'Certificados' },
         { title: 'Cartões', url: createPageUrl('Cartoes'), icon: CreditCard, page: 'Cartoes' },
       ],
       subgroups: [
