@@ -27,7 +27,7 @@ const ehErroDeVersao = (err) =>
 
 async function carregarBibliotecas() {
   try {
-    const { html2canvas, jsPDF } = await carregarBibliotecas();
+    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
     return { html2canvas, jsPDF };
   } catch (err) {
     if (ehErroDeVersao(err)) {
@@ -181,7 +181,7 @@ export async function gerarPdf(elemento, opcoes = {}) {
   const { orientacao = 'retrato', escala = 2, titulo, margemMm = MARGEM_PADRAO_MM, cssExtra = '', umaPagina = false } = opcoes;
   const MARGEM_MM = margemMm;
 
-  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
+  const { html2canvas, jsPDF } = await carregarBibliotecas();
 
   const larguraCss = elemento.scrollWidth;
   const quebrasCss = pontosDeQuebra(elemento);
@@ -333,4 +333,48 @@ export async function imprimirElemento(elemento, { titulo = 'Relatório', orient
   win.print();
   window.setTimeout(limpar, 60000);
   return 'impresso';
+}
+
+/**
+ * Várias páginas fixas (ex.: uma carta por dizimista) num único PDF.
+ * Cada elemento vira uma página A4, reduzida para caber na margem e centralizada.
+ * opcoes: { orientacao, margemMm, escala, titulo, aoProgresso(i, total) }
+ */
+export async function gerarPdfPaginas(elementos, opcoes = {}) {
+  const lista = (elementos || []).filter(Boolean);
+  if (!lista.length) throw new Error('Nada para exportar.');
+  const { orientacao = 'retrato', margemMm = 6, escala = 2, titulo, aoProgresso } = opcoes;
+  const { html2canvas, jsPDF } = await carregarBibliotecas();
+  const pagina = A4[orientacao] || A4.retrato;
+  const larguraUtil = pagina.w - margemMm * 2;
+  const alturaUtil = pagina.h - margemMm * 2;
+  const pdf = new jsPDF({ orientation: orientacao === 'paisagem' ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
+  if (titulo) pdf.setProperties({ title: titulo });
+
+  for (let i = 0; i < lista.length; i += 1) {
+    aoProgresso?.(i + 1, lista.length);
+    // eslint-disable-next-line no-await-in-loop
+    const canvas = await html2canvas(lista[i], {
+      scale: escala,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      ignoreElements: deveIgnorar,
+    });
+    const proporcao = canvas.height / canvas.width;
+    let w = larguraUtil;
+    let h = w * proporcao;
+    if (h > alturaUtil) {
+      h = alturaUtil;
+      w = h / proporcao;
+    }
+    if (i > 0) pdf.addPage();
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (pagina.w - w) / 2, (pagina.h - h) / 2, w, h);
+  }
+  return pdf.output('blob');
+}
+
+export async function baixarPdfPaginas(elementos, nomeArquivo, opcoes = {}) {
+  const blob = await gerarPdfPaginas(elementos, opcoes);
+  return salvarBlob(blob, nomeArquivo.endsWith('.pdf') ? nomeArquivo : `${nomeArquivo}.pdf`);
 }
