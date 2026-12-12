@@ -40,6 +40,7 @@ export const ALL_MANAGEABLE_PAGES = [
   { page: 'Relatorios', label: 'Relatórios', actions: ['view'], modulo: 'secretaria' },
   { page: 'Cartoes', label: 'Cartões', actions: ['view'], modulo: 'secretaria' },
   { page: 'Cartas', label: 'Cartas', actions: ['view', 'create', 'edit', 'delete'], modulo: 'secretaria' },
+  { page: 'Certificados', label: 'Certificados', actions: ['view', 'create', 'edit', 'delete'], modulo: 'secretaria' },
   { page: 'PresencaCultos', label: 'Cultos · Presença', actions: ['view', 'create', 'edit', 'delete'], modulo: 'secretaria' },
   { page: 'CultosRelatorios', label: 'Cultos · Relatórios', actions: ['view'], modulo: 'secretaria' },
   // Tesouraria
@@ -77,6 +78,7 @@ const DEFAULT_USUARIO_PERMISSIONS = {
   Relatorios: ['view'],
   Cartoes: ['view'],
   Cartas: ['view'],
+  Certificados: ['view'],
   PresencaCultos: ['view', 'create', 'edit'],
   CultosRelatorios: ['view'],
   ReunioesRelatorios: ['view'],
@@ -145,6 +147,7 @@ export const hasPageAccess = (user, page) => {
 /** Página nova -> páginas antigas cuja permissão concede visualização. */
 const PAGE_FALLBACKS = {
   ReunioesRelatorios: ['PresencaSetores', 'Relatorios'],
+  Certificados: ['Cartas'],
 };
 
 /**

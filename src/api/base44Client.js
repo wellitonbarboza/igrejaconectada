@@ -593,6 +593,7 @@ export const base44 = {
     Config: createEntityClient('configs'),
     Perfil: createEntityClient('profiles'),
     CartaEmitida: createEntityClient('cartas_emitidas'),
+    CertificadoEmitido: createEntityClient('certificados_emitidos'),
     Igreja: createEntityClient('igrejas'),
     IgrejaModulo: createEntityClient('igreja_modulos'),
     LancamentoFinanceiro: createEntityClient('lancamentos_financeiros'),
